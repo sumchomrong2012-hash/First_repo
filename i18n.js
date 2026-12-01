@@ -173,6 +173,13 @@
 
   E('Cartoon Wood (new)', 'កូនអុកគំនូរឈើ (ថ្មី)'); E('Light Wood Grid (new)', 'ក្តារឈើស្រាល (ថ្មី)');
 
+
+  /* ---------- round 15 ---------- */
+  E('🏁 End Game • បញ្ចប់ការប្រកួត', '🏁 បញ្ចប់ការប្រកួត', '🏁 End Game'); E('End Game • បញ្ចប់ការប្រកួត', 'បញ្ចប់ការប្រកួត', 'End Game');
+  E('How do you want to end this game?', 'តើអ្នកចង់បញ្ចប់ការប្រកួតនេះដោយរបៀបណា?'); E('🏳 Surrender • ចុះចាញ់', '🏳 ចុះចាញ់', '🏳 Surrender');
+  E('Draw offer already sent — waiting for your opponent.', 'បានផ្ញើសំណើស្មើរួចហើយ — កំពុងរង់ចាំគូប្រកួត។');
+  R('{a}/{b} ({c} left)', '{a}/{b} (នៅសល់ {c})'); R('{a}/{b} — expired', '{a}/{b} — អស់');
+
   /* ---------- engine ---------- */
   var cache = {}, cacheN = 0, LETTER = /[A-Za-z\u1780-\u17FF]/;
   function lookup(src, depth) {

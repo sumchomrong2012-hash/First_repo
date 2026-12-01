@@ -147,7 +147,7 @@ async function olLoadProfile() {
   sbProfile = data || { display_name: (sbUser.email || 'Player').split('@')[0], wins: 0, losses: 0, draws: 0 };
   olAvatarCache[sbUser.id] = sbProfile.avatar || null;
 }
-function olSyncMenuClass() { const on = ['lobby-modal', 'auth-modal', 'friends-modal', 'pass-modal', 'pc-modal', 'notif-modal', 'pview-modal', 'profile-modal', 'dm-modal'].some(id => { const e = olById(id); return e && e.classList.contains('active'); }); document.body.classList.toggle('ol-menu-open', on); }
+function olSyncMenuClass() { const on = ['lobby-modal', 'auth-modal', 'friends-modal', 'pass-modal', 'pc-modal', 'end-modal', 'notif-modal', 'pview-modal', 'profile-modal', 'dm-modal'].some(id => { const e = olById(id); return e && e.classList.contains('active'); }); document.body.classList.toggle('ol-menu-open', on); }
 function olOpenAuth(tab) { olAuthTab(tab || 'in'); olById('auth-msg').textContent = ''; olById('auth-modal').classList.add('active'); olSyncMenuClass(); }
 function olCloseAuth() { olById('auth-modal').classList.remove('active'); olSyncMenuClass(); }
 function olAuthTab(t) {
@@ -477,7 +477,7 @@ function olUnsubscribe() {
 }
 function olLeaveRoomView() { clearInterval(olClockWatch); clearInterval(olBeatTimer); olHideSetupUI(); olSetups = null; olIncomingRematch = null; olHideRematchBar(); olClearChatBadge(); olUnsubscribe(); onlineLoadToken++; onlineLoading = false; onlineRoom = null; onlineIncoming.clear(); olHideDrawBar(); olSetNames(null); olUpdatePanel(); }
 function onlineLeave() {                               // called by the game whenever the mode is switched / reset
-  olLeaveRoomView(); closeLobby(); olCloseAuth(); olCloseFriends(); olClosePass(); olCloseNotifs(); olClosePView(); onlineReplaying = false;
+  olLeaveRoomView(); closeLobby(); olCloseAuth(); olCloseFriends(); olClosePass(); olCloseEnd(); olCloseNotifs(); olClosePView(); onlineReplaying = false;
 }
 
 /* ------------------------------------------------------------------ realtime */
@@ -752,7 +752,7 @@ window.addEventListener('DOMContentLoaded', () => { const f = olById('pf-file');
 /* ------------------------------------------------------------------ panel + buttons in the game screen */
 function olSetStatus(text, dot) { const t = olById('online-status-text'); if (t) t.textContent = text; const d = olById('online-dot'); if (d) d.classList.toggle('connected', !!dot); }
 function olUpdatePanel() {
-  const info = olById('online-room-info'), dBtn = olById('ol-btn-draw'), rBtn = olById('ol-btn-resign'), iBtn = olById('ol-btn-invite');
+  const info = olById('online-room-info'), dBtn = olById('ol-btn-end'), rBtn = olById('ol-btn-resign'), iBtn = olById('ol-btn-invite');
   if (!info) return;
   const r = onlineRoom;
   const show = (el, on) => { if (el) el.style.display = on ? 'inline-flex' : 'none'; };
@@ -760,8 +760,8 @@ function olUpdatePanel() {
   const me = sbProfile ? sbProfile.display_name : 'Player';
   if (!r) { olSetStatus('Signed in as ' + me, true); info.textContent = ''; show(dBtn, false); show(rBtn, false); show(iBtn, false); return; }
   show(iBtn, r.status === 'waiting');
-  show(dBtn, r.status === 'playing' && !r.setup_pending); show(rBtn, r.status === 'playing' || r.status === 'waiting');
-  rBtn.textContent = (r.status === 'waiting' || r.setup_pending) ? '✕ Cancel room' : '🏳 Resign • ចុះចាញ់';
+  show(dBtn, r.status === 'playing' && !r.setup_pending); show(rBtn, r.status === 'waiting' || (r.status === 'playing' && !!r.setup_pending));
+  rBtn.textContent = '✕ Cancel room';
   if (r.status === 'waiting') { olSetStatus('Waiting for an opponent…', onlineConnected); info.textContent = `Room code: ${r.code}  •  ${olTimeLabel(r.minutes)}  •  you are ${olColorName(myRole)}`; }
   else if (r.status === 'playing' && r.setup_pending) {
     const mine = olReadyOf(r, myRole), theirs = olReadyOf(r, myRole === 'w' ? 'b' : 'w');
@@ -1532,6 +1532,17 @@ async function olBootSession() {
   olUpdateNotifBadge();
 }
 window.addEventListener('DOMContentLoaded', () => { setTimeout(olBootSession, 300); });
+
+
+/* ------------------------------------------------------------------ "End Game": one button, then draw or surrender */
+function olOpenEnd() {
+  if (!onlineRoom || onlineRoom.status !== 'playing' || onlineRoom.setup_pending) return;
+  olById('end-note').textContent = (onlineRoom.draw_offer && onlineRoom.draw_offer === myRole) ? 'Draw offer already sent — waiting for your opponent.' : '';
+  olById('end-modal').classList.add('active'); olSyncMenuClass();
+}
+function olCloseEnd() { const m = olById('end-modal'); if (m) m.classList.remove('active'); olSyncMenuClass(); }
+function olEndDraw() { olCloseEnd(); olOfferDraw(); }
+function olEndResign() { olCloseEnd(); olResign(); }
 
 /* ------------------------------------------------------------------ start-up: invite links (?join=CODE) */
 window.addEventListener('DOMContentLoaded', () => {
