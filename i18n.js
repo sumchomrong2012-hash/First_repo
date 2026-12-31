@@ -180,6 +180,8 @@
   E('Draw offer already sent — waiting for your opponent.', 'បានផ្ញើសំណើស្មើរួចហើយ — កំពុងរង់ចាំគូប្រកួត។');
   R('{a}/{b} ({c} left)', '{a}/{b} (នៅសល់ {c})'); R('{a}/{b} — expired', '{a}/{b} — អស់');
 
+  E('Screen layout • ប្លង់អេក្រង់', 'ប្លង់អេក្រង់', 'Screen layout'); E('Classic', 'បុរាណ'); E('Big board (new)', 'ក្តារធំ (ថ្មី)');
+
   /* ---------- engine ---------- */
   var cache = {}, cacheN = 0, LETTER = /[A-Za-z\u1780-\u17FF]/;
   function lookup(src, depth) {

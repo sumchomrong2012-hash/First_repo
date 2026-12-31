@@ -4015,7 +4015,7 @@ self.onmessage = function (e) {
     } else { w.style.order=12; b.style.order=13; }
   }
   function schedule(){ if(!raf) raf=requestAnimationFrame(fit); }
-  window.__fitBoard=schedule;
+  window.__fitBoard=function(){ fit(); };
   /* screen layout: classic or big board (remembered on this device) */
   var layout='classic'; try{ if(localStorage.getItem('khmerLayout')==='big') layout='big'; }catch(e){}
   function applyLayout(){ document.body.classList.toggle('layout-big', layout==='big'); var s=document.getElementById('layout-select'); if(s) s.value=layout; schedule(); setTimeout(schedule,150); setTimeout(schedule,600); }
